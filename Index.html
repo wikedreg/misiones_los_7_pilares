@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conducta OS v7.0 - Sistema Completo</title>
+    <style>
+        :root {
+            --bg-color: #0d1117;
+            --panel-bg: #161b22;
+            --text-main: #c9d1d9;
+            --text-muted: #8b949e;
+            --ayanokoji: #b31d28; /* Rojo oscuro */
+            --sora: #2f81f7;     /* Azul brillante */
+            --sakuta: #8b949e;   /* Gris estoico */
+            --masachika: #e6edf3;/* Blanco plata */
+            --isagi: #81ff00;    /* Verde lima */
+            --lelouch: #4b0082;  /* Púrpura imperial */
+            --reo: #9370db;      /* Lavanda */
+            --accent: #58a6ff;
+            --gold: #d4af37;
+        }
+
+        body {
+            background-color: var(--bg-color); color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+            margin: 0; padding: 0; display: flex; flex-direction: column; height: 100vh;
+        }
+
+        header { background-color: var(--panel-bg); padding: 15px; text-align: center; border-bottom: 1px solid #30363d; }
+        h1 { margin: 0; font-size: 1.4rem; color: var(--accent); }
+
+        nav { display: flex; justify-content: flex-start; background-color: var(--panel-bg); border-bottom: 1px solid #30363d; overflow-x: auto; white-space: nowrap; padding: 0 10px;}
+        nav button { background: none; border: none; color: var(--text-muted); padding: 12px 15px; cursor: pointer; font-size: 0.95rem; font-weight: bold; transition: 0.3s; }
+        nav button.active { color: var(--text-main); border-bottom: 3px solid var(--accent); }
+
+        main { flex-grow: 1; padding: 15px; overflow-y: auto; max-width: 700px; margin: 0 auto; width: 100%; box-sizing: border-box; }
+        
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card { background-color: var(--panel-bg); border: 1px solid #30363d; border-radius: 8px; padding: 15px; margin-bottom: 15px; }
+        .card h2 { margin-top: 0; border-bottom: 1px solid #30363d; padding-bottom: 10px; font-size: 1.15rem; }
+
+        /* Misiones */
+        .mission-item { display: flex; align-items: flex-start; margin-bottom: 12px; padding: 10px; border-radius: 6px; background: #21262d; border: 1px solid #30363d; }
+        .mission-item input[type="checkbox"] { margin-right: 12px; margin-top: 4px; transform: scale(1.2); cursor: pointer; }
+        .mission-text { flex: 1; font-size: 0.9rem; line-height: 1.4; }
+        .mission-text strong { display: block; color: var(--accent); margin-bottom: 3px; }
+
+        /* Sinergias Epic Style */
+        .epic-mission { border: 1px solid var(--gold); background: linear-gradient(145deg, #161b22, #1c2128); }
+        .epic-mission strong { color: var(--gold); text-transform: uppercase; letter-spacing: 1px; }
+
+        /* Clases de Bordes de Personajes */
+        .border-ayanokoji { border-left: 4px solid var(--ayanokoji); }
+        .border-sora { border-left: 4px solid var(--sora); }
+        .border-sakuta { border-left: 4px solid var(--sakuta); }
+        .border-masachika { border-left: 4px solid var(--masachika); }
+        .border-isagi { border-left: 4px solid var(--isagi); }
+        .border-lelouch { border-left: 4px solid var(--lelouch); }
+        .border-reo { border-left: 4px solid var(--reo); }
+
+        .tag { display: inline-block; background: #21262d; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; margin-bottom: 10px; border: 1px solid #30363d; }
+
+        /* Botones Simulador */
+        .opcion-btn { display: block; width: 100%; text-align: left; background: #21262d; color: var(--text-main); border: 1px solid #30363d; padding: 12px; margin-bottom: 10px; border-radius: 5px; cursor: pointer; font-size: 0.9rem; transition: 0.2s;}
+        .opcion-btn:hover { background: #30363d; }
+        .btn-energia { background: #1f2937; border-color: var(--masachika); text-align: center; font-weight: bold; margin-top: 15px;}
+        .btn-energia:hover { background: #374151; }
+        
+        #resultado-simulador { margin-top: 15px; padding: 12px; border-radius: 5px; display: none; font-size: 0.95rem; line-height: 1.5; }
+    </style>
+</head>
+<body>
+
+    <header><h1>Conducta OS v7.0</h1></header>
+
+    <nav>
+        <button class="active" onclick="openTab(event, 'misiones')">Misiones</button>
+        <button onclick="openTab(event, 'sinergias')">Sinergias (Rango S)</button>
+        <button onclick="openTab(event, 'simulador')">Simulador</button>
+        <button onclick="openTab(event, 'pilares')">Los 7 Pilares</button>
+    </nav>
+
+    <main>
+        <div id="misiones" class="tab-content active">
+            
+            <div class="card border-ayanokoji">
+                <h2>Ayanokoji (Datos y Control)</h2>
+                <div class="mission-item"><input type="checkbox" id="m_aya1" onchange="save()"><div class="mission-text"><strong>Caja Blanca:</strong> Observar dinámicas de poder en un grupo por 10 min sin intervenir ni juzgar.</div></div>
+            </div>
+
+            <div class="card border-sora">
+                <h2>Sora (Lógica y Estrategia)</h2>
+                <div class="mission-item"><input type="checkbox" id="m_sor1" onchange="save()"><div class="mission-text"><strong>Cálculo de Reacción:</strong> Predecir con éxito 3 respuestas de personas diferentes ante una misma pregunta.</div></div>
+            </div>
+
+            <div class="card border-sakuta">
+                <h2>Sakuta (Estoicismo Social)</h2>
+                <div class="mission-item"><input type="checkbox" id="m_sak1" onchange="save()"><div class="mission-text"><strong>Cero Excusas:</strong> Decir "No" a una petición social sin inventar excusas, solo usando la verdad.</div></div>
+            </div>
+
+            <div class="card border-masachika">
+                <h2>Masachika (Eficiencia Carismática)</h2>
+                <div class="mission-item"><input type="checkbox" id="m_mas1" onchange="save()"><div class="mission-text"><strong>Regulación de Energía:</strong> Realizar una tarea pesada pero forzándote a hablar y moverte de forma completamente relajada.</div></div>
+            </div>
+
+            <div class="card border-isagi">
+                <h2>Isagi (Evolución Activa)</h2>
+                <div class="mission-item"><input type="checkbox" id="m_isa1" onchange="save()"><div class="mission-text"><strong>Metavisión:</strong> Mapear mentalmente la ubicación e intenciones de todos en una sala usando solo visión periférica.</div></div>
+            </div>
+
+            <div class="card border-lelouch">
+                <h2>Lelouch (Mando Absoluto)</h2>
+                <div class="mission-item"><input type="checkbox" id="m_lel1" onchange="save()"><div class="mission-text"><strong>Presencia Imperial:</strong> Tomar la decisión final en un grupo con total seguridad, sin dudar ni pedir permiso.</div></div>
+            </div>
+
+            <div class="card border-reo">
+                <h2>Reo (Destreza Camaleónica)</h2>
+                <div class="mission-item"><input type="checkbox" id="m_reo1" onchange="save()"><div class="mission-text"><strong>Copia Analítica:</strong> Identificar la mejor técnica de estudio o entrenamiento de alguien y replicarla al 100%.</div></div>
+            </div>
+        </div>
+
+        <div id="sinergias" class="tab-content">
+            <div class="card epic-mission">
+                <h2>El Intocable (Sakuta + Ayanokoji)</h2>
+                <div class="mission-item"><input type="checkbox" id="s_intocable" onchange="save()"><div class="mission-text"><strong>Defensa Absoluta:</strong> Superar un entorno de alta presión social sin revelar una sola emoción o intención, saliendo ileso.</div></div>
+            </div>
+
+            <div class="card epic-mission">
+                <h2>El Espectro del Éxito (Masachika + Ayanokoji + Reo)</h2>
+                <div class="mission-item"><input type="checkbox" id="s_espectro" onchange="save()"><div class="mission-text"><strong>Invisibilidad Superior:</strong> Lograr la calificación/resultado más alto en un proyecto, pero hacerlo ver como un "golpe de suerte" para evitar envidias.</div></div>
+            </div>
+
+            <div class="card epic-mission">
+                <h2>El Soberano Absoluto (Lelouch + Ayanokoji)</h2>
+                <div class="mission-item"><input type="checkbox" id="s_soberano" onchange="save()"><div class="mission-text"><strong>Control Total:</strong> Orquestar un proyecto desde las sombras (análisis) y luego ejecutar el mando final, logrando que todos sigan tu visión.</div></div>
+            </div>
+
+            <div class="card epic-mission">
+                <h2>El Depredador del Sistema (Isagi + Sora)</h2>
+                <div class="mission-item"><input type="checkbox" id="s_depredador" onchange="save()"><div class="mission-text"><strong>Evolución Táctica:</strong> Entrar a un "juego" o debate perdiendo, adaptarte en tiempo real a las reglas del rival y ganarle con su propia lógica.</div></div>
+            </div>
+        </div>
+
+        <div id="simulador" class="tab-content">
+            <div class="card">
+                <h2>Simulador Estratégico</h2>
+                <p id="texto-escenario">Selecciona "Siguiente Situación" para comenzar.</p>
+                <div id="opciones-contenedor"></div>
+                
+                <button class="opcion-btn btn-energia" onclick="activarAhorroEnergia()">⚡ Modo Ahorro de Energía (Masachika)</button>
+
+                <div id="resultado-simulador"></div>
+                
+                <button onclick="cargarEscenarioAzar()" style="margin-top:15px; padding:12px; background:var(--accent); color:#000; border:none; border-radius:5px; cursor:pointer; font-weight:bold; width:100%;">Siguiente Situación ➔</button>
+            </div>
+        </div>
+
+        <div id="pilares" class="tab-content">
+            <div class="card border-ayanokoji"><h2>Ayanokoji</h2><span class="tag">Datos</span><p>Eficiencia racional, control de impulsos y procesamiento en blanco.</p></div>
+            <div class="card border-sora"><h2>Sora</h2><span class="tag">Lógica</span><p>Teoría de juegos, pensamiento lateral y hackeo de reglas lógicas.</p></div>
+            <div class="card border-sakuta"><h2>Sakuta</h2><span class="tag">Estoicismo</span><p>Resiliencia social, autenticidad y destrucción de atmósferas falsas.</p></div>
+            <div class="card border-masachika"><h2>Masachika</h2><span class="tag">Eficiencia</span><p>Talento oculto, gestión del estrés y mantenimiento de carisma relajado.</p></div>
+            <div class="card border-isagi"><h2>Isagi</h2><span class="tag">Evolución</span><p>Metavisión, adaptación en tiempo real y devorar habilidades ajenas.</p></div>
+            <div class="card border-lelouch"><h2>Lelouch</h2><span class="tag">Autoridad</span><p>Poder de mando, convicción inquebrantable y orquestación de grupos.</p></div>
+            <div class="card border-reo"><h2>Reo</h2><span class="tag">Versatilidad</span><p>Copia técnica al 99%, gestión de recursos y adaptabilidad de élite.</p></div>
+        </div>
+    </main>
+
+    <script>
+        // Navegación de Pestañas
+        function openTab(evt, tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('nav button').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            evt.currentTarget.classList.add('active');
+        }
+
+        // Sistema de Guardado (LocalStorage)
+        function save() {
+            document.querySelectorAll('input[type="checkbox"]').forEach(cb => localStorage.setItem(cb.id, cb.checked));
+        }
+        function load() {
+            document.querySelectorAll('input[type="checkbox"]').forEach(cb => { if(localStorage.getItem(cb.id) === "true") cb.checked = true; });
+        }
+
+        // Base de Datos de Situaciones
+        const situaciones = [
+            {
+                s: "Un compañero de equipo no está haciendo su parte del proyecto de programación y la fecha límite se acerca.",
+                o: [
+                    { t: "Tomas el control del grupo, le asignas una tarea hiper-específica y sencilla, y tú orquestas el resto del código.", p: "Lelouch", r: "Lelouch: Impones autoridad. El proyecto avanza bajo tu visión absoluta.", c: "var(--lelouch)" },
+                    { t: "Analizas el código que falta, copias su estilo de programación y lo terminas tú mismo para asegurar el 100%.", p: "Reo", r: "Reo: Versatilidad pura. Cubres la falla usando tu capacidad de adaptación.", c: "var(--reo)" },
+                    { t: "Usas Metavisión para ver qué habilidades tienen los demás miembros y redistribuyes las tareas 'devorando' el ego del que no trabaja.", p: "Isagi", r: "Isagi: Evolucionas la táctica del equipo en tiempo real, forzándolo a actuar.", c: "var(--isagi)" }
+                ]
+            },
+            {
+                s: "Alguien intenta atribuirse el mérito de una solución que tú diseñaste frente a un profesor o jefe.",
+                o: [
+                    { t: "Le haces una pregunta técnica tan compleja sobre la solución que no sepa responderla, exponiéndolo.", p: "Sora", r: "Sora: Usas la lógica para hacer jaque mate. Él mismo se humilla.", c: "var(--sora)" },
+                    { t: "No dices nada. Días antes ya le habías enviado un correo al profesor documentando tu proceso.", p: "Ayanokoji", r: "Ayanokoji: Control de variables desde las sombras. Ganaste antes de empezar.", c: "var(--ayanokoji)" },
+                    { t: "Lo miras y dices con calma: 'Ambos sabemos que yo escribí esa estructura. ¿Por qué mientes?'.", p: "Sakuta", r: "Sakuta: La honestidad radical destruye la falsedad al instante.", c: "var(--sakuta)" }
+                ]
+            }
+        ];
+
+        // Lógica del Simulador
+        function cargarEscenarioAzar() {
+            const esc = situaciones[Math.floor(Math.random() * situaciones.length)];
+            document.getElementById("texto-escenario").innerText = esc.s;
+            const cont = document.getElementById("opciones-contenedor");
+            cont.innerHTML = "";
+            document.getElementById("resultado-simulador").style.display = "none";
+            
+            // Botones dinámicos según el escenario
+            esc.o.forEach(op => {
+                let btn = document.createElement("button");
+                btn.className = "opcion-btn";
+                btn.innerText = op.t;
+                btn.onclick = () => mostrarResultado(op.r, op.c);
+                cont.appendChild(btn);
+            });
+        }
+
+        function mostrarResultado(texto, color) {
+            const res = document.getElementById("resultado-simulador");
+            res.innerText = texto;
+            res.style.display = "block";
+            res.style.borderLeft = `5px solid ${color}`;
+            res.style.background = "#21262d";
+        }
+
+        // Función Especial de Masachika
+        function activarAhorroEnergia() {
+            mostrarResultado("Masachika (Ahorro de Energía): Te das cuenta de que esta situación no aporta nada a tus metas principales. Asientes, das una respuesta neutral ('Ya veo, lo checamos luego') y te retiras a descansar o a enfocarte en lo tuyo. Batería social conservada al 100%.", "var(--masachika)");
+        }
+
+        // Inicializar
+        window.onload = () => { load(); cargarEscenarioAzar(); };
+    </script>
+</body>
+</html>
